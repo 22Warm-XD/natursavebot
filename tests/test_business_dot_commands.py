@@ -145,7 +145,7 @@ async def test_info_reply_answers_in_same_chat(tmp_path) -> None:
         await session.commit()
 
     assert handled is True
-    info_calls = [call for call in bot.sent_messages if call["chat_id"] == 500 and "Информация о пользователе" in call["text"]]
+    info_calls = [call for call in bot.sent_messages if call["chat_id"] == 500 and "User information" in call["text"]]
     assert info_calls
     assert info_calls[0].get("reply_to_message_id") == 7
 
@@ -161,7 +161,7 @@ async def test_mute_reply_goes_to_same_chat_and_enables_hard_mute(tmp_path) -> N
         await session.commit()
 
     assert handled is True
-    assert any(call["chat_id"] == 500 and "Hard mute включён" in call["text"] for call in bot.sent_messages)
+    assert any(call["chat_id"] == 500 and "Hard mute enabled" in call["text"] for call in bot.sent_messages)
     async with get_session() as session:
         row = await get_chat_setting(session, 500)
     assert row is not None

@@ -53,5 +53,5 @@ async def test_business_sender_requires_can_reply(tmp_path) -> None:
     async with get_session() as session:
         draft = await session.get(DraftMessage, "draft-1")
         assert draft is not None
-        with pytest.raises(RuntimeError, match="нет права"):
+        with pytest.raises(RuntimeError, match="does not have permission"):
             await send_business_draft(_Bot(), session, draft, settings)
