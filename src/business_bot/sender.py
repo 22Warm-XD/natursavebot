@@ -82,13 +82,13 @@ async def send_business_draft(bot: Bot, session: AsyncSession, draft: DraftMessa
     if connection is None:
         connection = await latest_business_connection(session)
     if connection is None or not connection.connection_id:
-        raise RuntimeError("Telegram Business ещё не подключён.")
+        raise RuntimeError("Telegram Business is not connected yet.")
     if connection.user_id != settings.owner_telegram_id:
-        raise RuntimeError("Business connection не принадлежит владельцу.")
+        raise RuntimeError("Business connection does not belong to the owner.")
     if not connection.is_enabled:
-        raise RuntimeError("Business connection выключен в Telegram.")
+        raise RuntimeError("Business connection is disabled in Telegram.")
     if connection.can_reply is False:
-        raise RuntimeError("У бота нет права отвечать от имени Business-аккаунта.")
+        raise RuntimeError("The bot does not have permission to reply on behalf of the Business account.")
     await send_business_message(
         bot,
         business_connection_id=connection.connection_id,

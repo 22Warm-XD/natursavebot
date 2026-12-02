@@ -20,10 +20,10 @@ async def cmd_todos(message: Message) -> None:
     async with get_session() as session:
         todos = await list_todos(session)
     if not todos:
-        await message.answer("Открытых задач пока нет.")
+        await message.answer("No open tasks yet.")
         return
     for todo in todos[:15]:
-        deadline = todo.deadline_at.isoformat(sep=" ", timespec="minutes") if todo.deadline_at else "без дедлайна"
+        deadline = todo.deadline_at.isoformat(sep=" ", timespec="minutes") if todo.deadline_at else "no deadline"
         await message.answer(f"<b>#{todo.id}</b> {todo.title}\nActor: {todo.actor or '-'}\nDeadline: <code>{deadline}</code>", reply_markup=todo_keyboard(todo.id))
 
 
@@ -41,6 +41,6 @@ async def todo_callback(callback: CallbackQuery) -> None:
             if todo and todo.deadline_at:
                 await create_reminder(session, text_value=todo.title, remind_at=todo.deadline_at + timedelta(hours=1))
         await session.commit()
-    await callback.answer("Готово.")
+    await callback.answer("Done.")
     if isinstance(callback.message, Message):
         await callback.message.edit_reply_markup(reply_markup=None)

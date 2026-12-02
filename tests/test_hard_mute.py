@@ -112,7 +112,7 @@ def test_repeat_limits_usage_and_cooldown() -> None:
 
     assert parse_repeat_args("100 привет") == (100, "привет")
     assert parse_repeat_args("привет") == (None, None)
-    assert dot_usage(".repeat") == "Usage: .repeat 5 привет"
+    assert dot_usage(".repeat") == "Usage: .repeat 5 hello"
     assert clamp_repeat_count(100, settings) == (5, True)
 
     cooldown = DotCommandCooldown()

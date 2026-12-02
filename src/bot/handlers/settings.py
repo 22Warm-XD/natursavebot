@@ -50,7 +50,7 @@ async def settings_callback(callback: CallbackQuery, llm: LLMRouter) -> None:
             await set_setting(session, "digest_enabled", values["digest_enabled"])
         await session.commit()
     if not isinstance(callback.message, Message):
-        await callback.answer("Открой /settings заново.", show_alert=True)
+        await callback.answer("Open /settings again.", show_alert=True)
         return
     await callback.message.edit_text(
         _settings_text(values),
@@ -68,23 +68,23 @@ async def settings_callback(callback: CallbackQuery, llm: LLMRouter) -> None:
 async def cmd_autoreply(message: Message) -> None:
     parts = (message.text or "").split(maxsplit=1)
     if len(parts) < 2 or parts[1].lower() not in {"on", "off"}:
-        await message.answer("Использование: /autoreply on или /autoreply off")
+        await message.answer("Usage: /autoreply on or /autoreply off")
         return
     enabled = parts[1].lower() == "on"
     async with get_session() as session:
         await set_setting(session, "auto_reply_enabled", enabled)
         await session.commit()
-    await message.answer(f"Автоответчик: {'on' if enabled else 'off'}.")
+    await message.answer(f"Auto-reply: {'on' if enabled else 'off'}.")
 
 
 def _settings_text(values: dict) -> str:
     return (
-        "<b>Настройки</b>\n"
+        "<b>Settings</b>\n"
         f"LLM: <code>{values.get('llm_provider')}</code>\n"
         f"SAVE MODE: <code>{values.get('save_mode_enabled')}</code>\n"
-        f"Область: <code>{values.get('save_mode_scope')}</code>\n"
-        f"Медиа: <code>{values.get('save_media_enabled')}</code>, max {values.get('save_media_max_mb')} MB\n"
-        f"Автоответчик: <code>{values.get('auto_reply_enabled')}</code> / <code>{values.get('auto_reply_mode')}</code>\n"
-        f"Дайджест: <code>{values.get('digest_enabled')}</code> at <code>{values.get('digest_time')}</code>\n"
+        f"Scope: <code>{values.get('save_mode_scope')}</code>\n"
+        f"Media: <code>{values.get('save_media_enabled')}</code>, max {values.get('save_media_max_mb')} MB\n"
+        f"Auto-reply: <code>{values.get('auto_reply_enabled')}</code> / <code>{values.get('auto_reply_mode')}</code>\n"
+        f"Digest: <code>{values.get('digest_enabled')}</code> at <code>{values.get('digest_time')}</code>\n"
         f"Timezone: <code>{values.get('timezone')}</code>"
     )

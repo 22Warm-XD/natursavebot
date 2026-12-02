@@ -28,6 +28,6 @@ def test_info_reply_text_contains_user_fields_and_no_registration_guess() -> Non
 
     assert "ID: <code>123456789</code>" in text
     assert "Username: <code>@username</code>" in text
-    assert "Имя: <code>Иван</code>" in text
-    assert "Дата регистрации: недоступна через Telegram API" in text
-    assert "202" not in text.split("Дата регистрации:", 1)[1]
+    assert "First name: <code>Иван</code>" in text
+    assert "Registration date: unavailable via Telegram API" in text
+    assert "202" not in text.split("Registration date:", 1)[1]

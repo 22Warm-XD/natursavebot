@@ -42,7 +42,7 @@ class ReminderScheduler:
                     try:
                         await self.bot.send_message(
                             self.settings.owner_telegram_id,
-                            f"<b>Напоминание</b>\n{html_quote(reminder.text)}",
+                            f"<b>Reminder</b>\n{html_quote(reminder.text)}",
                         )
                         reminder.status = "done"
                         reminder.last_ping_at = now
@@ -54,7 +54,7 @@ class ReminderScheduler:
                         try:
                             await self.bot.send_message(
                                 self.settings.owner_telegram_id,
-                                f"<b>Скоро напоминание</b>\nЧерез ~{minutes_left} мин.\n{html_quote(reminder.text)}",
+                                f"<b>Upcoming reminder</b>\nIn ~{minutes_left} min.\n{html_quote(reminder.text)}",
                             )
                             reminder.last_ping_at = now
                         except Exception:
@@ -74,5 +74,5 @@ class ReminderScheduler:
         if values.get("digest_last_sent_date") == today:
             return
         digest = await build_digest(session, self.llm)
-        await self.bot.send_message(self.settings.owner_telegram_id, f"<b>Дайджест</b>\n{digest}")
+        await self.bot.send_message(self.settings.owner_telegram_id, f"<b>Digest</b>\n{digest}")
         await set_setting(session, "digest_last_sent_date", today)

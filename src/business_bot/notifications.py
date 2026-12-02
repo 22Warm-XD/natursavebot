@@ -22,15 +22,15 @@ EFFECT_FIRE = "5104841245755180586"
 EFFECT_HEART = "5159385139981059251"
 
 MEDIA_TITLES = {
-    "photo": "Фото было удалено",
-    "video": "Видео было удалено",
-    "animation": "GIF/анимация была удалена",
-    "voice": "Голосовое было удалено",
-    "audio": "Аудио было удалено",
-    "document": "Файл был удалён",
-    "video_note": "Видео-кружок был удалён",
-    "sticker": "Стикер был удалён",
-    "paid_media": "Медиа было удалено",
+    "photo": "Photo deleted",
+    "video": "Video deleted",
+    "animation": "GIF/animation deleted",
+    "voice": "Voice message deleted",
+    "audio": "Audio deleted",
+    "document": "File deleted",
+    "video_note": "Video note deleted",
+    "sticker": "Sticker deleted",
+    "paid_media": "Media deleted",
 }
 EKB_TZ = ZoneInfo("Asia/Yekaterinburg")
 
@@ -39,8 +39,8 @@ async def notify_business_enabled(bot: Bot, settings: Settings) -> None:
     await _safe_message(
         bot,
         settings.owner_telegram_id,
-        "✅ <b>Mnemora Save Mode подключён.</b>\n\n"
-        "Бот будет сохранять удалённые сообщения, правки и доступные медиа из разрешённых Telegram Business чатов.",
+        "✅ <b>Mnemora Save Mode connected.</b>\n\n"
+        "The bot will save deleted messages, edits, and available media from allowed Telegram Business chats.",
     )
 
 
@@ -48,15 +48,15 @@ async def notify_business_disabled(bot: Bot, settings: Settings) -> None:
     await _safe_message(
         bot,
         settings.owner_telegram_id,
-        "🚫 <b>SaveMOD был отключён.</b>\n\n"
-        "Если вы сделали это по просьбе незнакомого пользователя для проведения сделки, получения приза "
-        "или под другим предлогом, советуем остановиться и разобраться в ситуации.\n\n"
-        "Возможно, вас пытаются обмануть. Не отключайте защиту по чужой просьбе.",
+        "🚫 <b>SaveMOD has been disabled.</b>\n\n"
+        "If you did this at the request of a stranger to close a deal, claim a prize, "
+        "or for some other reason, we suggest you stop and take a closer look at the situation.\n\n"
+        "Someone may be trying to scam you. Do not disable protection on someone else's request.",
     )
 
 
 async def notify_business_delete(bot: Bot, settings: Settings, message, *, chat_label: str | None = None) -> None:
-    title = MEDIA_TITLES.get(message.media_type) if message and message.media_type else "Это сообщение было удалено"
+    title = MEDIA_TITLES.get(message.media_type) if message and message.media_type else "This message was deleted"
     marker = _media_marker(getattr(message, "media_type", None))
     body = _delete_caption(message, title=f"{marker} {title}".strip(), chat_label=chat_label)
     media_path = getattr(message, "media_path", None)
@@ -72,12 +72,12 @@ async def notify_business_delete(bot: Bot, settings: Settings, message, *, chat_
         return
     if getattr(message, "media_type", None):
         status = html_quote(getattr(message, "media_status", None) or "unknown")
-        body += f"\n\nМедиа недоступно через Bot API / protected / expired.\nStatus: <code>{status}</code>"
+        body += f"\n\nMedia unavailable via Bot API / protected / expired.\nStatus: <code>{status}</code>"
     await _safe_message(bot, settings.owner_telegram_id, body, message_effect_id=EFFECT_POOP)
 
 
 async def notify_business_media_saved(bot: Bot, settings: Settings, message, media, *, title: str | None = None) -> None:
-    media_title = title or f"{_media_marker(getattr(media, 'media_type', None))} Медиа сохранено"
+    media_title = title or f"{_media_marker(getattr(media, 'media_type', None))} Media saved"
     body = _media_caption(message, title=media_title, media=media)
     media_path = getattr(media, "local_path", None)
     if media_path and Path(media_path).exists():
@@ -97,9 +97,9 @@ async def notify_business_media_unavailable(bot: Bot, settings: Settings, messag
     status = html_quote(getattr(media, "status", None) or "unavailable")
     body = _media_caption(
         message,
-        title="⏳ Истекающее медиа обнаружено",
+        title="⏳ Expiring media detected",
         media=media,
-        extra=f"\n\nМедиа недоступно через Bot API / protected / expired.\nStatus: <code>{status}</code>",
+        extra=f"\n\nMedia unavailable via Bot API / protected / expired.\nStatus: <code>{status}</code>",
     )
     await _safe_message(bot, settings.owner_telegram_id, body, message_effect_id=EFFECT_HEART)
 
@@ -108,12 +108,11 @@ async def notify_business_delete_missing(bot: Bot, settings: Settings, *, chat_i
     await _safe_message(
         bot,
         settings.owner_telegram_id,
-        f"<b>{TRASH_EMOJI} Это сообщение было удалено</b>\n\n"
-        f"Чат: <code>{chat_id}</code>\n"
+        f"<b>{TRASH_EMOJI} This message was deleted</b>\n\n"
+        f"Chat: <code>{chat_id}</code>\n"
         f"Message IDs: <code>{', '.join(map(str, message_ids))}</code>\n\n"
-        "Содержимого нет в локальной базе. Возможно, бот был подключён после отправки сообщения "
-        "или Telegram не дал доступ к этому сообщению.\n\n"
-        "Сохранено Mnemora Save Mode",
+        "The content is not in the local database. The bot may have been connected after the message was sent, "
+        "or Telegram did not grant access to this message.",
     )
 
 
@@ -132,34 +131,31 @@ async def notify_business_edit(
     await _safe_message(
         bot,
         settings.owner_telegram_id,
-        f"<b>{EDIT_EMOJI} {html_quote(sender_name or 'Пользователь')} отредактировал сообщение.</b>\n"
+        f"<b>{EDIT_EMOJI} {html_quote(sender_name or 'User')} edited a message.</b>\n"
         f"{_chat_link_from_values(chat_label=chat_label, username=sender_username, chat_id=chat_id)} · {TIME_EMOJI} <code>{_format_date(message_date)}</code>\n\n"
-        f"<blockquote>{html_quote(clip(old_text or '[старой версии нет в базе]', 900))}</blockquote>\n\n"
+        f"<blockquote>{html_quote(clip(old_text or '[old version not in database]', 900))}</blockquote>\n\n"
         "↓↓↓\n\n"
-        f"<blockquote>{html_quote(clip(new_text or '', 900))}</blockquote>\n\n"
-        "Сохранено Mnemora Save Mode",
+        f"<blockquote>{html_quote(clip(new_text or '', 900))}</blockquote>",
         message_effect_id=EFFECT_FIRE,
     )
 
 
 def _delete_caption(message, *, title: str, chat_label: str | None) -> str:
-    text = getattr(message, "text", None) or getattr(message, "caption", None) or "[медиа без текста]"
+    text = getattr(message, "text", None) or getattr(message, "caption", None) or "[media without text]"
     return (
         f"<b>{TRASH_EMOJI} {html_quote(title)}</b>\n\n"
         f"{_chat_link(message, chat_label)} · {TIME_EMOJI} <code>{_format_date(getattr(message, 'date', None))}</code>\n\n"
-        f"<blockquote>{html_quote(getattr(message, 'sender_name', None) or getattr(message, 'sender_username', None) or str(getattr(message, 'sender_id', '-')))}\n{html_quote(clip(text, 650))}</blockquote>\n\n"
-        "Сохранено Mnemora Save Mode"
+        f"<blockquote>{html_quote(getattr(message, 'sender_name', None) or getattr(message, 'sender_username', None) or str(getattr(message, 'sender_id', '-')))}\n{html_quote(clip(text, 650))}</blockquote>"
     )
 
 
 def _media_caption(message, *, title: str, media=None, extra: str = "") -> str:
-    text = getattr(message, "text", None) or getattr(message, "caption", None) or "[медиа без текста]"
+    text = getattr(message, "text", None) or getattr(message, "caption", None) or "[media without text]"
     return (
         f"<b>{html_quote(title)}</b>\n\n"
         f"{_chat_link(message, None)} · {TIME_EMOJI} <code>{_format_date(getattr(message, 'date', None))}</code>\n\n"
         f"<blockquote>{html_quote(clip(text, 450))}</blockquote>"
-        f"{extra}\n\n"
-        "Сохранено Mnemora Save Mode"
+        f"{extra}"
     )
 
 
@@ -219,7 +215,7 @@ def _chat_link(message, chat_label: str | None) -> str:
 
 
 def _chat_link_from_values(*, chat_label: str | None, username: str | None, chat_id: int | None) -> str:
-    label = chat_label or username or (str(chat_id) if chat_id else "чат")
+    label = chat_label or username or (str(chat_id) if chat_id else "chat")
     username = (username or "").lstrip("@").strip()
     if username and all(part.isalnum() or part == "_" for part in username):
         safe_username = html_quote(username)

@@ -81,10 +81,10 @@ def parse_repeat_args(value: str | None) -> tuple[int | None, str | None]:
 
 def dot_usage(command: str) -> str:
     if command in {".spam", ".repeat"}:
-        return "Usage: .repeat 5 привет"
+        return "Usage: .repeat 5 hello"
     if command == ".type":
-        return "Usage: .type текст"
-    return "Доступно только в userbot/Telethon mode."
+        return "Usage: .type text"
+    return "Available only in userbot/Telethon mode."
 
 
 def _short_error(exc: Exception) -> str:

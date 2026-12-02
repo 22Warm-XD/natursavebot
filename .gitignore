@@ -37,3 +37,6 @@ logs/
 _refs/
 .idea/
 .vscode/
+
+# deployment secrets (compose env_file)
+envfile

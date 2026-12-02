@@ -24,8 +24,9 @@ async def build_auto_reply(mode: str, static_text: str, incoming_text: str, llm:
     return await llm.generate_text(
         incoming_text,
         system=(
-            "Составь короткий вежливый ответ в личном стиле владельца. "
-            "Не обещай лишнего, не отправляй секреты, максимум 350 символов."
+            "Write a short, polite reply in the owner's personal style. "
+            "Do not promise too much, do not send secrets, maximum 350 characters. "
+            "Write the output in English."
         ),
         max_tokens=160,
     )

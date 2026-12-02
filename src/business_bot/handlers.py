@@ -40,7 +40,7 @@ async def on_business_connection(connection: BusinessConnection, bot: Bot, setti
         if settings.owner_telegram_id:
             await bot.send_message(
                 settings.owner_telegram_id,
-                "Получен business_connection не от владельца. Событие проигнорировано.",
+                "Received a business_connection not from the owner. Event ignored.",
             )
         return
     async with get_session() as session:
@@ -72,7 +72,7 @@ async def on_business_message(message: Message, bot: Bot, settings: Settings) ->
             row = await save_business_message(session, message, media, owner_id=settings.owner_telegram_id)
 
             if media and media.media_type and media.local_path and has_expiring_media_hint(message):
-                saved_notice = (row, media, "🕒 Истекающее медиа сохранено")
+                saved_notice = (row, media, "🕒 Expiring media saved")
             elif save_media_enabled and has_expiring_media_hint(message) and not (
                 getattr(message, "voice", None) or getattr(message, "audio", None)
             ):
@@ -236,7 +236,7 @@ async def _handle_hard_mute_if_needed(session, message: Message, row, media, bot
     except Exception as exc:
         delete_error = str(exc).replace("\n", " ")[:240]
         logger.warning("hard mute delete failed chat=%s msg=%s err=%s", message.chat.id, message.message_id, delete_error)
-        await _safe_owner_message(bot, settings.owner_telegram_id, f"Удаление для всех не удалось: {delete_error}")
+        await _safe_owner_message(bot, settings.owner_telegram_id, f"Delete for everyone failed: {delete_error}")
 
     await update_hard_mute_delete_status(
         session,
@@ -272,13 +272,13 @@ async def _safe_owner_message(bot: Bot, owner_id: int | None, text: str) -> None
 async def _notify_hard_mute_hidden(bot: Bot, settings: Settings, row) -> None:
     chat_label = getattr(row, "chat_title", None) or str(getattr(row, "chat_id", "-"))
     author = getattr(row, "sender_name", None) or getattr(row, "sender_username", None) or str(getattr(row, "sender_id", "-"))
-    text = getattr(row, "text", None) or getattr(row, "caption", None) or "[медиа без текста]"
+    text = getattr(row, "text", None) or getattr(row, "caption", None) or "[media without text]"
     await bot.send_message(
         settings.owner_telegram_id,
-        "🔇 Hard mute: сообщение скрыто\n\n"
-        f"Чат: {chat_label}\n"
-        f"Автор: {author}\n"
-        f"Время: {getattr(row, 'date', '-')}\n\n"
+        "🔇 Hard mute: message hidden\n\n"
+        f"Chat: {chat_label}\n"
+        f"Author: {author}\n"
+        f"Time: {getattr(row, 'date', '-')}\n\n"
         f"{text[:900]}",
     )
 
@@ -309,5 +309,5 @@ async def _save_replied_media_if_owner_reply(session, message: Message, bot: Bot
         return None
     row = await save_business_message(session, reply, media, owner_id=settings.owner_telegram_id)
     if media.local_path:
-        return row, media, "🕒 Скрытое медиа из ответа сохранено", True
-    return row, media, "⏳ Скрытое медиа из ответа обнаружено", False
+        return row, media, "🕒 Hidden media from reply saved", True
+    return row, media, "⏳ Hidden media from reply detected", False

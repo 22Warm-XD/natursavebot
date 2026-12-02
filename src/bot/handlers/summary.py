@@ -26,15 +26,15 @@ async def cmd_catchup(message: Message, llm: LLMRouter) -> None:
 async def _summary_command(message: Message, llm: LLMRouter, *, kind: str) -> None:
     parts = (message.text or "").split(maxsplit=1)
     if len(parts) < 2:
-        await message.answer(f"Формат: /{kind} чат")
+        await message.answer(f"Format: /{kind} chat")
         return
     async with get_session() as session:
         chats = await find_chats(session, parts[1], limit=1)
         if not chats:
-            await message.answer("Чат не найден. В Business mode он появится после первого сообщения, доступного боту.")
+            await message.answer("Chat not found. In Business mode it appears after the first message the bot can access.")
             return
         summary = await summarize_chat(session, llm, chats[0].chat_id, kind=kind)
         await session.commit()
     title = chats[0].title or str(chats[0].chat_id)
-    label = "Где остановились" if kind == "catchup" else "Краткая выжимка"
+    label = "Where you left off" if kind == "catchup" else "Quick summary"
     await message.answer(f"<b>{label}: {title}</b>\n{summary}")
