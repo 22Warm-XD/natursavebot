@@ -16,7 +16,7 @@ async def summarize_chat(session: AsyncSession, llm: LLMRouter, chat_id: int, *,
     messages = await recent_messages(session, chat_id, limit=limit)
     lines = [format_message_for_llm(msg.sender_name if msg.direction == "incoming" else "me", msg.text) for msg in messages if msg.text]
     if not lines:
-        return "Нет текстовых сообщений для выжимки."
+        return "No text messages to summarize."
     summary = await llm.summarize(lines)
     session.add(
         Summary(

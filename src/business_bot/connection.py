@@ -58,7 +58,7 @@ async def latest_business_connection(session: AsyncSession, *, enabled_only: boo
 
 def rights_summary(connection: BusinessConnection | None) -> str:
     if connection is None:
-        return "Business-аккаунт пока не подключён."
+        return "Business account is not connected yet."
     rights = {}
     if connection.rights_json:
         try:
@@ -66,9 +66,9 @@ def rights_summary(connection: BusinessConnection | None) -> str:
         except json.JSONDecodeError:
             rights = {}
     enabled_rights = [key for key, value in rights.items() if value is True]
-    rights_line = ", ".join(enabled_rights) if enabled_rights else "Telegram API не передал список прав"
+    rights_line = ", ".join(enabled_rights) if enabled_rights else "Telegram API did not provide a rights list"
     return (
-        f"Статус: {'enabled' if connection.is_enabled else 'disabled'}\n"
+        f"Status: {'enabled' if connection.is_enabled else 'disabled'}\n"
         f"Business connection: {connection.connection_id}\n"
         f"Owner user id: {connection.user_id}\n"
         f"Can reply: {connection.can_reply}\n"

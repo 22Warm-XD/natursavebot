@@ -51,7 +51,7 @@ class Settings(BaseSettings):
 
     auto_reply_enabled: bool = False
     auto_reply_mode: Literal["static", "smart"] = "static"
-    auto_reply_text: str = "Сейчас не могу ответить, напишу позже."
+    auto_reply_text: str = "I can't reply right now. I'll write back later."
     auto_reply_cooldown_seconds: int = 900
 
     reminder_lead_minutes: list[int] = Field(default_factory=lambda: [15, 60, 240, 1440])

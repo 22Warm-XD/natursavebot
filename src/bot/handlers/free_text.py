@@ -38,14 +38,14 @@ async def voice_message(message: Message, llm: LLMRouter, agent: AgentRouter, se
         await message.bot.download(message.voice.file_id, destination=path)
         text = await llm.transcribe(path)
     except Exception as exc:
-        await message.answer(f"Не удалось разобрать голосовое: {exc}")
+        await message.answer(f"Couldn't transcribe the voice message: {exc}")
         return
     finally:
         try:
             os.unlink(path)
         except OSError:
             pass
-    await message.answer(f"<b>Транскрипция</b>\n{text}")
+    await message.answer(f"<b>Transcription</b>\n{text}")
     await _route_text(message, text, agent=agent, llm=llm, settings=settings, userbot=userbot)
 
 
@@ -56,10 +56,10 @@ async def free_text(message: Message, agent: AgentRouter, llm: LLMRouter, settin
 
 async def _route_text(message: Message, text: str, *, agent: AgentRouter, llm: LLMRouter, settings: Settings, userbot: UserbotManager) -> None:
     lowered = text.lower().strip()
-    if lowered in {"статус", "business status", "бизнес статус"}:
+    if lowered in {"статус", "бизнес статус", "business status", "status"}:
         await message.answer(await build_business_status(settings, userbot))
         return
-    if lowered in {"проверка", "health"}:
+    if lowered in {"проверка", "health", "check"}:
         await message.answer(await build_health_status(settings, userbot))
         return
 
@@ -70,12 +70,12 @@ async def _route_text(message: Message, text: str, *, agent: AgentRouter, llm: L
         recipient = str(intent.get("recipient") or "").strip()
         body = str(intent.get("text") or "").strip()
         if not recipient or not body:
-            await message.answer("Не понял, кому и что отправить. Пример: Ответь Олегу: созвон в 8.")
+            await message.answer("Couldn't tell who to send to or what to say. Example: Reply to Oleg: call at 8.")
             return
         async with get_session() as session:
             chats = await find_chats(session, recipient, limit=1)
             if not chats:
-                await message.answer("Чат не найден. В Business mode он появится после первого сообщения, доступного боту.")
+                await message.answer("Chat not found. In Business mode it appears after the first message the bot can access.")
                 return
             await create_and_show_draft(message, session, chat_id=chats[0].chat_id, recipient_label=chats[0].title or recipient, text=body)
             await session.commit()
@@ -84,19 +84,19 @@ async def _route_text(message: Message, text: str, *, agent: AgentRouter, llm: L
     if name == "create_reminder":
         parsed = parse_reminder_phrase(str(intent.get("text") or text), tz_name=settings.timezone)
         if not parsed:
-            await message.answer("Похоже на напоминание, но я не понял дату. Пример: завтра в 18:00 позвонить клиенту.")
+            await message.answer("Looks like a reminder, but I couldn't parse the date. Example: tomorrow at 18:00 call the client.")
             return
         async with get_session() as session:
             reminder = await create_reminder(session, text_value=parsed.text, remind_at=parsed.when)
             await session.commit()
-        await message.answer(f"Напоминание #{reminder.id}: <code>{parsed.when.isoformat(sep=' ', timespec='minutes')} UTC</code>\n{parsed.text}")
+        await message.answer(f"Reminder #{reminder.id}: <code>{parsed.when.isoformat(sep=' ', timespec='minutes')} UTC</code>\n{parsed.text}")
         return
 
     if name == "search_messages":
         query = str(intent.get("query") or text)
         async with get_session() as session:
             rows = await search_messages(session, query, limit=10)
-        await message.answer("\n\n".join(format_search_result(row) for row in rows) if rows else "В локальной базе ничего не найдено.")
+        await message.answer("\n\n".join(format_search_result(row) for row in rows) if rows else "Nothing found in the local database.")
         return
 
     if name in {"summarize_chat", "catchup_chat"}:
@@ -104,7 +104,7 @@ async def _route_text(message: Message, text: str, *, agent: AgentRouter, llm: L
         async with get_session() as session:
             chats = await find_chats(session, query, limit=1)
             if not chats:
-                await message.answer("Не нашёл чат для выжимки. Уточни имя или username.")
+                await message.answer("Couldn't find that chat for the summary. Check the name or username.")
                 return
             summary = await summarize_chat(session, llm, chats[0].chat_id, kind="catchup" if name == "catchup_chat" else "summary")
             await session.commit()
@@ -127,7 +127,7 @@ async def _route_text(message: Message, text: str, *, agent: AgentRouter, llm: L
                     source_text=task.source_text,
                 )
             await session.commit()
-        await message.answer(f"Найдено задач: {len(tasks)}.")
+        await message.answer(f"Tasks found: {len(tasks)}.")
         return
 
     if name == "digest":
@@ -146,4 +146,4 @@ async def _route_text(message: Message, text: str, *, agent: AgentRouter, llm: L
             await message.answer(f"LLM provider: {provider}.")
             return
 
-    await message.answer("Не понял запрос. Нажми /help или напиши конкретнее.")
+    await message.answer("Couldn't understand that. Press /help or be more specific.")

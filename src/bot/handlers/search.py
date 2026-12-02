@@ -23,24 +23,24 @@ router = Router(name="search")
 async def cmd_search(message: Message) -> None:
     query = (message.text or "").split(maxsplit=1)
     if len(query) < 2:
-        await message.answer("Формат: /search текст")
+        await message.answer("Format: /search text")
         return
     async with get_session() as session:
         rows = await search_messages(session, query[1], limit=15)
     if not rows:
-        await message.answer("В локальной базе ничего не найдено.")
+        await message.answer("Nothing found in the local database.")
         return
-    await message.answer("<b>Найдено</b>\n" + "\n\n".join(format_search_result(row) for row in rows))
+    await message.answer("<b>Found</b>\n" + "\n\n".join(format_search_result(row) for row in rows))
 
 
 @router.message(Command("sync"))
 async def cmd_sync(message: Message, userbot: UserbotManager, settings: Settings) -> None:
     if settings.telegram_mode == "business":
-        await message.answer("В Business mode синхронизация не нужна: бот сохраняет новые business messages автоматически.")
+        await message.answer("In Business mode sync isn't needed: the bot saves new business messages automatically.")
         return
     client = userbot.get_client()
     if client is None:
-        await message.answer("Legacy userbot не подключён. Используй /login только в TELEGRAM_MODE=userbot или both.")
+        await message.answer("Legacy userbot is not connected. Use /login only with TELEGRAM_MODE=userbot or both.")
         return
     synced_chats = 0
     synced_messages = 0
@@ -81,9 +81,9 @@ async def cmd_sync(message: Message, userbot: UserbotManager, settings: Settings
                 await session.commit()
             synced_chats += 1
     except FloodWaitError as exc:
-        await message.answer(f"Telegram FloodWait: подожди {exc.seconds} сек. Уже обновлено чатов: {synced_chats}.")
+        await message.answer(f"Telegram FloodWait: wait {exc.seconds}s. Chats synced so far: {synced_chats}.")
         return
-    await message.answer(f"Legacy sync готов: {synced_chats} чатов, {synced_messages} сообщений.")
+    await message.answer(f"Legacy sync done: {synced_chats} chats, {synced_messages} messages.")
 
 
 def _name(sender) -> str | None:

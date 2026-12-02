@@ -34,6 +34,6 @@ async def cmd_digest(message: Message, llm: LLMRouter) -> None:
             await set_setting(session, "digest_time", match.group(1))
             await set_setting(session, "digest_enabled", True)
             await session.commit()
-            await message.answer(f"Digest включён на {match.group(1)}.")
+            await message.answer(f"Digest enabled at {match.group(1)}.")
             return
-    await message.answer("Использование: /digest now, /digest on, /digest off, /digest at HH:MM")
+    await message.answer("Usage: /digest now, /digest on, /digest off, /digest at HH:MM")

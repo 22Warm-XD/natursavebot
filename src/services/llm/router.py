@@ -14,7 +14,7 @@ from src.services.llm.openai_provider import OpenAIProvider
 from src.utils.text import chunk_text, clean_text
 
 
-INTENT_SYSTEM = """You route Russian Telegram assistant commands.
+INTENT_SYSTEM = """You route Telegram assistant commands. Users may write in Russian or English.
 Return strict JSON only. Allowed intents:
 send_message, search_messages, summarize_chat, catchup_chat, create_reminder,
 extract_tasks, digest, business_status, health, settings_change, unknown.
@@ -67,7 +67,7 @@ class LLMRouter:
             partials.append(
                 await self.generate_text(
                     chunk,
-                    system="Кратко суммируй переписку: темы, решения, вопросы, что требует ответа. Без лишних вводных.",
+                    system="Briefly summarize the conversation: topics, decisions, questions, and what needs a reply. Write the output in English. No unnecessary filler.",
                     max_tokens=500,
                 )
             )
@@ -75,7 +75,7 @@ class LLMRouter:
             return partials[0][: self.settings.max_summary_chars]
         merged = await self.generate_text(
             "\n\n".join(partials),
-            system="Сожми несколько частичных выжимок в одну короткую Telegram-сводку.",
+            system="Compress several partial summaries into one short Telegram summary. Write the output in English.",
             max_tokens=700,
         )
         return merged[: self.settings.max_summary_chars]
@@ -85,8 +85,9 @@ class LLMRouter:
         raw = await self.generate_text(
             prompt,
             system=(
-                "Извлеки задачи, обещания и дедлайны из сообщений. "
-                "Верни JSON array объектов: title, actor, deadline, source."
+                "Extract tasks, promises, and deadlines from the messages. "
+                "Return a JSON array of objects: title, actor, deadline, source. "
+                "Write the output in English."
             ),
             max_tokens=700,
         )
@@ -125,23 +126,23 @@ def heuristic_intent(text: str) -> dict[str, Any]:
     lowered = value.lower()
 
     send_match = re.match(
-        r"^(напиши|скажи|отправь|ответь)\s+([^,:|]+?)(?:,|:|\||\s+что\s+)(.+)$",
+        r"^(напиши|скажи|отправь|ответь|write|tell|send|reply)\s+([^,:|]+?)(?:,|:|\||\s+that\s+|\s+что\s+)(.+)$",
         value,
         flags=re.I,
     )
     if send_match:
-        body = re.sub(r"^что\s+", "", send_match.group(3).strip(), flags=re.I)
+        body = re.sub(r"^(что|that)\s+", "", send_match.group(3).strip(), flags=re.I)
         return {"intent": "send_message", "recipient": send_match.group(2).strip(), "text": body}
 
-    if lowered.startswith(("напомни ", "поставь напоминание ", "напоминание ")):
+    if lowered.startswith(("напомни ", "поставь напоминание ", "напоминание ", "remind me ", "set a reminder ", "reminder ")):
         return {"intent": "create_reminder", "text": value}
-    if lowered.startswith(("найди ", "поиск ")):
-        return {"intent": "search_messages", "query": re.sub(r"^(найди|поиск)\s+", "", value, flags=re.I)}
-    if "выжим" in lowered or "саммари" in lowered or lowered.startswith("summary"):
+    if lowered.startswith(("найди ", "поиск ", "find ", "search ")):
+        return {"intent": "search_messages", "query": re.sub(r"^(найди|поиск|find|search)\s+", "", value, flags=re.I)}
+    if "выжим" in lowered or "саммари" in lowered or lowered.startswith(("summary", "summarize", "sum up")):
         return {"intent": "summarize_chat", "chat": value}
-    if "где мы остановились" in lowered or "catchup" in lowered:
+    if "где мы остановились" in lowered or "catchup" in lowered or "where did we leave off" in lowered:
         return {"intent": "catchup_chat", "chat": value}
-    if "задач" in lowered or "что я обещал" in lowered:
+    if "задач" in lowered or "что я обещал" in lowered or "tasks" in lowered:
         return {"intent": "extract_tasks", "chat": value}
     if "дайджест" in lowered or lowered.startswith("digest"):
         return {"intent": "digest"}
@@ -149,6 +150,6 @@ def heuristic_intent(text: str) -> dict[str, Any]:
         return {"intent": "business_status"}
     if "health" in lowered or "здоровье" in lowered or "проверка" in lowered:
         return {"intent": "health"}
-    if "провайдер" in lowered or "llm" in lowered:
+    if "провайдер" in lowered or "llm" in lowered or "provider" in lowered:
         return {"intent": "settings_change", "text": value}
     return {"intent": "unknown"}

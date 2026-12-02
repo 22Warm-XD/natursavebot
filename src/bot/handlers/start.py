@@ -11,46 +11,46 @@ router = Router(name="start")
 HELP_TEXT = """<b>Mnemora</b>
 Telegram Business Save Mode & AI Assistant.
 
-<b>Как подключить</b>
-1. Открой Telegram.
-2. Настройки -> Telegram Business.
-3. Чат-боты / Автоматизация чатов.
-4. Выбери этого бота.
-5. Дай права на управление сообщениями и доступ к нужным личным чатам.
-6. Вернись сюда и нажми /business_status.
+<b>How to connect</b>
+1. Open Telegram.
+2. Settings -> Telegram Business.
+3. Chatbots / Chat automation.
+4. Select this bot.
+5. Grant message management rights and access to the personal chats you need.
+6. Come back here and press /business_status.
 
-<b>Система</b>
-/business_status - статус Telegram Business
-/health - проверка системы
-/settings - настройки
+<b>System</b>
+/business_status - Telegram Business status
+/health - system check
+/settings - settings
 
 <b>SAVE MODE</b>
-/savemode on - включить SAVE MODE
-/savemode off - выключить SAVE MODE
-/savemode_settings - настройки
-/deleted - удалённые сообщения
-/edits - правки сообщений
-/media - сохранённые медиа
-/search текст - поиск
-/chat имя - карточка чата
+/savemode on - enable SAVE MODE
+/savemode off - disable SAVE MODE
+/savemode_settings - settings
+/deleted - deleted messages
+/edits - message edits
+/media - saved media
+/search text - search
+/chat name - chat card
 
-<b>AI-ассистент</b>
-/summary чат - выжимка
-/catchup чат - где остановились
-/todos - задачи и обещания
-/remind фраза - напоминание
-/digest now - дайджест
-/autoreply on/off - автоответчик
+<b>AI assistant</b>
+/summary chat - summary
+/catchup chat - where you left off
+/todos - tasks and promises
+/remind phrase - reminder
+/digest now - digest
+/autoreply on/off - auto-reply
 
-<b>Ответы</b>
-/reply имя | текст - черновик ответа
+<b>Replies</b>
+/reply name | text - reply draft
 
-<b>Dot-команды</b>
+<b>Dot commands</b>
 .mute, .unmute, .info, .type, .repeat, .love
-Работают в Telegram Business mode в том же чате через business_connection_id.
-Control-бот в ЛС нужен для настроек, логов и уведомлений SAVE MODE.
+Work in Telegram Business mode in the same chat via business_connection_id.
+The control bot in DM is needed for settings, logs and SAVE MODE notifications.
 
-Отправка от имени Business-аккаунта всегда идёт через черновик и inline-подтверждение."""
+Sending on behalf of the Business account always goes through a draft and inline confirmation."""
 
 
 @router.message(CommandStart())

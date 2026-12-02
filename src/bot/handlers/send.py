@@ -24,11 +24,11 @@ router = Router(name="send")
 async def cmd_send(message: Message) -> None:
     payload = (message.text or "").split(maxsplit=1)
     if len(payload) < 2 or "|" not in payload[1]:
-        await message.answer("Формат: /reply Клиент | текст ответа")
+        await message.answer("Format: /reply Client | reply text")
         return
     recipient, text = [part.strip() for part in payload[1].split("|", 1)]
     if not recipient or not text:
-        await message.answer("Нужны получатель и текст: /reply Клиент | текст ответа")
+        await message.answer("Recipient and text are required: /reply Client | reply text")
         return
     async with get_session() as session:
         chats = await find_chats(session, recipient, limit=1)
@@ -38,7 +38,7 @@ async def cmd_send(message: Message) -> None:
             chat = await get_chat_by_id(session, int(recipient))
             chats = [chat] if chat else []
         if not chats:
-            await message.answer("Чат не найден. В Business mode чат появится после первого сообщения, доступного боту.")
+            await message.answer("Chat not found. In Business mode the chat appears after the first message the bot can access.")
             return
         await create_and_show_draft(
             message,
@@ -60,11 +60,11 @@ async def create_and_show_draft(message: Message, session, *, chat_id: int, reci
         business_connection_id=connection.connection_id if connection else None,
     )
     await message.answer(
-        "<b>Черновик ответа</b>\n"
-        f"Кому: <code>{html_quote(recipient_label)}</code>\n"
+        "<b>Reply draft</b>\n"
+        f"To: <code>{html_quote(recipient_label)}</code>\n"
         f"Chat ID: <code>{chat_id}</code>\n\n"
         f"{html_quote(text)}\n\n"
-        "Сообщение уйдёт только после подтверждения.",
+        "The message is sent only after confirmation.",
         reply_markup=send_confirm_keyboard(draft.id),
     )
 
@@ -73,15 +73,15 @@ async def create_and_show_draft(message: Message, session, *, chat_id: int, reci
 async def send_callback(callback: CallbackQuery, userbot: UserbotManager, state: FSMContext, settings: Settings) -> None:
     _, action, draft_id = callback.data.split(":", 2)
     if action not in {"confirm", "edit", "cancel"}:
-        await callback.answer("Неизвестное действие.", show_alert=True)
+        await callback.answer("Unknown action.", show_alert=True)
         return
     async with get_session() as session:
         draft = await get_draft(session, draft_id)
         if draft is None:
-            await callback.answer("Черновик не найден.", show_alert=True)
+            await callback.answer("Draft not found.", show_alert=True)
             return
         if draft.status != "pending":
-            await callback.answer("Черновик уже обработан.", show_alert=True)
+            await callback.answer("Draft already handled.", show_alert=True)
             if isinstance(callback.message, Message):
                 await callback.message.edit_reply_markup(reply_markup=None)
             return
@@ -89,14 +89,14 @@ async def send_callback(callback: CallbackQuery, userbot: UserbotManager, state:
             draft.status = "cancelled"
             await session.commit()
             if isinstance(callback.message, Message):
-                await callback.message.edit_text("Черновик отменён.")
+                await callback.message.edit_text("Draft cancelled.")
             await callback.answer()
             return
         if action == "edit":
             await state.set_state(DraftStates.editing)
             await state.update_data(draft_id=draft_id)
             if isinstance(callback.message, Message):
-                await callback.message.answer("Пришли новый текст для черновика.")
+                await callback.message.answer("Send the new text for the draft.")
             await callback.answer()
             return
         if settings.telegram_mode in {"business", "both"}:
@@ -108,13 +108,13 @@ async def send_callback(callback: CallbackQuery, userbot: UserbotManager, state:
         else:
             client = userbot.get_client()
             if client is None:
-                await callback.answer("Legacy userbot не подключён.", show_alert=True)
+                await callback.answer("Legacy userbot is not connected.", show_alert=True)
                 return
             await client.send_message(draft.chat_id, draft.text)
         draft.status = "sent"
         await session.commit()
     if isinstance(callback.message, Message):
-        await callback.message.edit_text("Сообщение отправлено.")
+        await callback.message.edit_text("Message sent.")
     await callback.answer()
 
 
@@ -126,7 +126,7 @@ async def edit_draft_text(message: Message, state: FSMContext) -> None:
     async with get_session() as session:
         draft = await get_draft(session, draft_id)
         if draft is None:
-            await message.answer("Черновик не найден.")
+            await message.answer("Draft not found.")
             await state.clear()
             return
         draft.text = text
@@ -134,7 +134,7 @@ async def edit_draft_text(message: Message, state: FSMContext) -> None:
         await session.commit()
     await state.clear()
     await message.answer(
-        "<b>Обновлённый черновик</b>\n"
-        f"Кому: <code>{html_quote(draft.recipient_label)}</code>\n\n{html_quote(text)}",
+        "<b>Updated draft</b>\n"
+        f"To: <code>{html_quote(draft.recipient_label)}</code>\n\n{html_quote(text)}",
         reply_markup=send_confirm_keyboard(draft.id),
     )

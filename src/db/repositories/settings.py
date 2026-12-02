@@ -21,7 +21,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "save_media_max_mb": 50,
     "auto_reply_enabled": False,
     "auto_reply_mode": "static",
-    "auto_reply_text": "Сейчас не могу ответить, напишу позже.",
+    "auto_reply_text": "I can't reply right now. I'll write back later.",
     "auto_reply_cooldown_seconds": 900,
     "auto_reply_require_whitelist": True,
     "digest_enabled": False,

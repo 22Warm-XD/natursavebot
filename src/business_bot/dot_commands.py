@@ -59,7 +59,7 @@ async def handle_business_dot_command(
     connection_id = message.business_connection_id
     if not connection_id:
         logger.error("business dot command without business_connection_id command=%s chat_id=%s", command, message.chat.id)
-        await _safe_owner_error(bot, settings, f"{command}: отсутствует business_connection_id, команда не выполнена.")
+        await _safe_owner_error(bot, settings, f"{command}: missing business_connection_id, command not executed.")
         return True
 
     chat_type = str(getattr(message.chat, "type", ""))
@@ -104,7 +104,7 @@ async def _cmd_mute(
         bot,
         business_connection_id=connection_id,
         chat_id=message.chat.id,
-        text="🔇 Hard mute включён.",
+        text="🔇 Hard mute enabled.",
     )
 
 
@@ -127,7 +127,7 @@ async def _cmd_unmute(
         bot,
         business_connection_id=connection_id,
         chat_id=message.chat.id,
-        text="🔔 Hard mute выключен.",
+        text="🔔 Hard mute disabled.",
     )
 
 

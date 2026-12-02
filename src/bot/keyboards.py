@@ -7,10 +7,10 @@ def send_confirm_keyboard(draft_id: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="✅ Отправить", callback_data=f"send:confirm:{draft_id}"),
-                InlineKeyboardButton(text="✏️ Изменить", callback_data=f"send:edit:{draft_id}"),
+                InlineKeyboardButton(text="✅ Send", callback_data=f"send:confirm:{draft_id}"),
+                InlineKeyboardButton(text="✏️ Edit", callback_data=f"send:edit:{draft_id}"),
             ],
-            [InlineKeyboardButton(text="❌ Отмена", callback_data=f"send:cancel:{draft_id}")],
+            [InlineKeyboardButton(text="❌ Cancel", callback_data=f"send:cancel:{draft_id}")],
         ]
     )
 
